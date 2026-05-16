@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NFL Positional Injury Tracker</title>
+    <style>
+        :root {
+            --dark-blue: #0B2265;
+            --bright-red: #A71930;
+            --light-bg: #F4F6F9;
+            --white: #FFFFFF;
+            --text-dark: #333333;
+            --body-gray: #D1D5DB;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: var(--white);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            color: var(--dark-blue);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .layout-grid {
+                grid-template-columns: 320px 1fr;
+            }
+        }
+
+        /* Interactive Body Diagram Styling */
+        .body-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .body-part {
+            fill: var(--body-gray);
+            cursor: pointer;
+            transition: fill 0.2s ease, transform 0.2s ease;
+        }
+
+        .body-part:hover {
+            fill: #8892B0;
+        }
+
+        .body-part.active {
+            fill: var(--bright-red);
+        }
+
+        /* Right Panel Layout */
+        .dashboard-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+        }
+
+        .pos-btn {
+            background-color: var(--light-bg);
+            border: 2px solid #E2E8F0;
+            color: var(--dark-blue);
+            padding: 12px 10px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .pos-btn:hover {
+            border-color: var(--dark-blue);
+            background-color: #EEF2F6;
+        }
+
+        .pos-btn.active {
+            background-color: var(--dark-blue);
+            border-color: var(--dark-blue);
+            color: var(--white);
+        }
+
+        .display-card {
+            border-top: 4px solid var(--bright-red);
+            background-color: #FAFAFA;
+            border-radius: 8px;
+            padding: 25px;
+            min-height: 250px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .injury-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #EEF2F6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .injury-header h2 {
+            margin: 0;
+            color: var(--dark-blue);
+        }
+
+        .body-zone {
+            background-color: var(--bright-red);
+            color: var(--white);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .data-section {
+            margin-bottom: 15px;
+        }
+
+        .data-section浏览 strong {
+            color: var(--dark-blue);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-section p {
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .placeholder-text {
+            color: #666;
+            text-align: center;
+            padding-top: 80px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>NFL Interactive Injury Map</h1>
+    <p class="subtitle">Click on a highlighted body part or use the positional buttons to evaluate player risk profiles.</p>
+
+    <div class="layout-grid">
+        
+        <!-- Left: Interactive Vector Body Diagram -->
+        <div class="body-container">
+            <svg id="humanBody" viewBox="0 0 200 500" width="100%" height="450">
+                <!-- Head -->
+                <circle id="part-head" class="body-part" cx="100" cy="45" r="22" onclick="selectBodyPart('head')"/>
+                
+                <!-- Neck -->
+                <rect id="part-neck" class="body-part" x="93" y="67" width="14" height="15" rx="2" onclick="selectBodyPart('neck')"/>
+                
+                <!-- Torso / Chest -->
+                <path id="part-back" class="body-part" d="M70,82 L130,82 L125,190 L75,190 Z" onclick="selectBodyPart('back')"/>
+                
+                <!-- Left Shoulder -->
+                <circle id="part-shoulder-l" class="body-part" cx="62" cy="95" r="11" onclick="selectBodyPart('shoulder')"/>
+                <!-- Right Shoulder -->
+                <circle id="part-shoulder-r" class="body-part" cx="138" cy="95" r="11" onclick="selectBodyPart('shoulder')"/>
+                
+                <!-- Left Arm -->
+                <path id="part-arm-l" class="body-part" d="M52,100 L40,180 L52,180 L60,110 Z" onclick="selectBodyPart('hand')"/>
+                <!-- Right Arm -->
+                <path id="part-arm-r" class="body-part" d="M148,100 L160,180 L148,180 L140,110 Z" onclick="selectBodyPart('hand')"/>
+                
+                <!-- Left Thigh -->
+                <path id="part-thigh-l" class="body-part" d="M75,195 L65,300 L85,300 L95,195 Z" onclick="selectBodyPart('thigh')"/>
+                <!-- Right Thigh -->
+                <path id="part-thigh-r" class="body-part" d="M125,195 L135,300 L115,300 L105,195 Z" onclick="selectBodyPart('thigh')"/>
+                
+                <!-- Left Knee -->
+                <circle id="part-knee-l" class="body-part" cx="75" cy="315" r="10" onclick="selectBodyPart('knee')"/>
+                <!-- Right Knee -->
+                <circle id="part-knee-r" class="body-part" cx="125" cy="315" r="10" onclick="selectBodyPart('knee')"/>
+                
+                <!-- Left Shin/Ankle -->
+                <path id="part-ankle-l" class="body-part" d="M68,328 L68,420 L82,420 L82,328 Z" onclick="selectBodyPart('ankle')"/>
+                <!-- Right Shin/Ankle -->
+                <path id="part-ankle-r" class="body-part" d="M132,328 L132,420 L118,420 L118,328 Z" onclick="selectBodyPart('ankle')"/>
+            </svg>
+        </div>
+
+        <!-- Right: Control Dashboard and Readout -->
+        <div class="dashboard-panel">
+            <div class="button-grid">
+                <button id="btn-qb" class="pos-btn" onclick="selectPosition('qb')">Quarterback</button>
+                <button id="btn-rb" class="pos-btn" onclick="selectPosition('rb')">Running Back</button>
+                <button id="btn-wr" class="pos-btn" onclick="selectPosition('wr')">Wide Receiver</button>
+                <button id="btn-ol" class="pos-btn" onclick="selectPosition('ol')">Offensive Line</button>
+                <button id="btn-dl" class="pos-btn" onclick="selectPosition('dl')">Defensive Line</button>
+                <button id="btn-db" class="pos-btn" onclick="selectPosition('db')">Defensive Back</button>
+            </div>
+
+            <div id="injuryCard" class="display-card">
+                <div id="placeholder" class="placeholder-text">
+                    Select a player position or click a body zone on the diagram to load clinical data profiles.
+                </div>
+                <div id="cardContent" style="display: none;">
+                    <div class="injury-header">
+                        <h2 id="posTitle">Position</h2>
+                        <span id="bodyZone" class="body-zone">Zone</span>
+                    </div>
+                    
+                    <div class="data-section">
+                        <strong>Most Common Injuries</strong>
+                        <p id="injuryTypes"></p>
+                    </div>
+
+                    <div class="data-section">
+                        <strong>Typical On-Field Mechanism</strong>
+                        <p id="injuryCauses"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // Positional Database
+    const positionalData = {
+        qb: { title: "Quarterback (QB)", zone: "shoulder", types: "Rotator Cuff Tears, AC Joint Sprains, Biceps Tendonitis.", causes: "Repetitive mechanical throwing stress. Impact sprains happen when forced to land directly on the ground during sacks.", targets: ["part-shoulder-l", "part-shoulder-r"] },
+        rb: { title: "Running Back (RB)", zone: "knee", types: "ACL Tears, MCL Sprains, Meniscus Tears.", causes: "Violent low-body tackles combined with high-speed dynamic cutting over turf conditions.", targets: ["part-knee-l", "part-knee-r"] },
+        wr: { title: "Wide Receiver (WR)", zone: "thigh", types: "Hamstring Strains, Soft-Tissue Pulls.", causes: "Sudden acceleration and rapid stopping patterns place massive tensile force across leg muscle chains.", targets: ["part-thigh-l", "part-thigh-r"] },
+        ol: { title: "Offensive Lineman (OL)", zone: "back", types: "Lumbar Disc Strains, Chronic Low Back Pain.", causes: "Constant low-leverage blocking collisions and generating explosive forward drive from a crouched stance.", targets: ["part-back", "part-neck"] },
+        dl: { title: "Defensive Lineman (DL)", zone: "hand", types: "Wrist and Finger Fractures, Metacarpal Sprains.", causes: "Hand-to-hand combat fighting off offensive blocks and grabbing onto passing jerseys.", targets: ["part-arm-l", "part-arm-r"] },
+        db: { title: "Defensive Back (DB)", zone: "ankle", types: "High Ankle Sprains, Lateral Joint Laxity.", causes: "Forced backward pedaling and abrupt plant adjustments while trying to track fast targets map extreme stresses onto the ankle.", targets: ["part-ankle-l", "part-ankle-r"] }
+    };
+
+    // Body Zone Mapping Data
+    const zoneData = {
+        head: { title: "Head Zone Impact", zone: "head", types: "Concussions, Traumatic Brain Injury (TBI).", causes: "Commonly affects Defensive Backs and Wide Receivers during high-speed open field head-to-head collisions.", targets: ["part-head"] },
+        shoulder: { title: "Shoulder Mechanics", zone: "shoulder", types: "AC Sprains, Dislocated Shoulders.", causes: "Primary threat profile for Quarterbacks striking ground surfaces with an extended arm or direct hits.", targets: ["part-shoulder-l", "part-shoulder-r"] },
+        back: { title: "Spine & Core Strains", zone: "back", types: "Lumbar Strains, Disc Herniations.", causes: "Primary threat profile for Offensive Linemen engaging in repetitive heavy structural blocking.", targets: ["part-back", "part-neck"] },
+        thigh: { title: "Upper Leg Tissue", zone: "thigh", types: "Hamstring Tears, Quad Pulls.", causes: "Primary threat profile for Wide Receivers sprinting at maximum velocities.", targets: ["part-thigh-l", "part-thigh-r"] },
+        knee: { title: "Knee Ligaments", zone: "knee", types: "ACL, MCL, and Meniscus structural failures.", causes: "Critical threat for Running Backs and Linemen from low hits and heavy rotational pivots.", targets: ["part-knee-l", "part-knee-r"] },
+        ankle: { title: "Lower Foot Assembly", zone: "ankle", types: "High Ankle Sprains, Turf Toe.", causes: "Highly prevalent among Defensive Backs shifting directions rapidly in pass coverage.", targets: ["part-ankle-l", "part-ankle-r"] }
+    };
+
+    function clearHighlights() {
+        document.querySelectorAll('.body-part').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.pos-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function renderDisplay(dataset) {
+        document.getElementById('placeholder').style.display = 'none';
+        document.getElementById('cardContent').style.display = 'block';
+        
+        document.getElementById('posTitle').innerText = dataset.title;
+        document.getElementById('bodyZone').innerText = dataset.zone;
+        document.getElementById('injuryTypes').innerText = dataset.types;
+        document.getElementById('injuryCauses').innerText = dataset.causes;
+
+        // Highlight matching SVG Elements
+        dataset.targets.forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.classList.add('active');
+        });
+    }
+
+    function selectPosition(posKey) {
+        clearHighlights();
+        const btn = document.getElementById(`btn-${posKey}`);
+        if(btn) btn.classList.add('active');
+        renderDisplay(positionalData[posKey]);
+    }
+
+    function selectBodyPart(zoneKey) {
+        clearHighlights();
+        renderDisplay(zoneData[zoneKey]);
+        
+        // Find if a specific position button maps natively to this primary zone
+        Object.keys(positionalData).forEach(posKey => {
+            if(positionalData[posKey].zone === zoneKey) {
+                document.getElementById(`btn-${posKey}`).classList.add('active');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
